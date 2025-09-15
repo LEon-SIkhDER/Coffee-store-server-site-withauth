@@ -92,6 +92,50 @@ async function run() {
         })
 
 
+        //User CRUD
+        const userCollection = client.db("UsersDb").collection("Users")
+        app.get("/users", async (req,res)=>{
+            const result = await userCollection.find().toArray()
+            res.send(result)
+        })
+
+        app.post("/users", async(req, res)=>{
+            const usersData = req.body
+            const result = await userCollection.insertOne(usersData)
+            res.send(result)
+        })
+        app.patch("/users", async(req,res)=>{
+            // const email = req.body.email
+            // const metaData = req.body.metaData
+            const filter = {email: req.body.email}
+            const updateDoc = {
+                $set:{
+                    lastSignInTime:req.body.metaData
+                }
+            }
+
+
+            const result = await userCollection.updateOne(filter, updateDoc)
+            res.send(result)
+        })
+
+
+
+
+
+
+
+
+
+
+
+        app.delete("/delete/:id", async(req, res)=>{
+            const id = req.params.id
+            const query = {_id: new ObjectId(id)}
+            const result = await userCollection.deleteOne(query)
+            res.send(result)
+        })
+
 
 
 
